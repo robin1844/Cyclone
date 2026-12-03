@@ -668,9 +668,9 @@ function setSessionUI() {
   sessionActive = true;
   acquireWakeLock();
   const btn = $("main-btn");
-  btn.textContent = "Stop";
-  btn.classList.add("stop-mode");
-  btn.disabled = false;
+  btn.textContent = startingAudio ? "Starting…" : "Stop";
+  btn.classList.toggle("stop-mode", !startingAudio);
+  btn.disabled = startingAudio;
   $("rpm-display").hidden = false;
   lastBand = null;
   $("rpm-value").textContent = "Cadence: 0 RPM";
@@ -700,9 +700,9 @@ function setDisconnectedUI() {
 function setInterruptedUI() {
   connected = false;
   const btn = $("main-btn");
-  btn.textContent = "Stop";
-  btn.classList.add("stop-mode");
-  btn.disabled = false;
+  btn.textContent = startingAudio ? "Starting…" : "Stop";
+  btn.classList.toggle("stop-mode", !startingAudio);
+  btn.disabled = startingAudio;
   $("rpm-display").hidden = false;
 }
 
@@ -736,6 +736,12 @@ function setStartingAudio(value) {
   startingAudio = value;
   $("choose-audio-btn").disabled = value;
   $("play-btn").disabled = value;
+  if (sessionActive) {
+    const button = $("main-btn");
+    button.textContent = value ? "Starting…" : "Stop";
+    button.disabled = value;
+    button.classList.toggle("stop-mode", !value);
+  }
 }
 function beep(frequency, durationSeconds, delaySeconds = 0) {
   if (!ensureAudioContext()) return;
@@ -806,7 +812,6 @@ async function startWorkoutAudio() {
   for (const delay of [0, 0.9, 1.8]) beep(500, 0.32, delay);
   beep(1000, 0.65, 2.7);
   await new Promise(resolve => setTimeout(resolve, 4400));
-  WorkoutData.expire(sections.cyclone);
   if (generation !== startGeneration || !sessionActive) return;
   if (audio.src) audio.currentTime = 0;
   audio.muted = false;
@@ -941,6 +946,9 @@ function updatePlaybackButton() {
 }
 
 $("main-btn").addEventListener("click", () => {
+  // VoiceOver/browser repeat activations of Start must not become Stop while
+  // the opening sequence is still running. Back can still cancel immediately.
+  if (startingAudio) return;
   WorkoutData.expire(sections.cyclone);
   if (sessionActive) stop();
   else if (connected) startSession();
@@ -2240,9 +2248,9 @@ function setSessionUI() {
   sessionActive = true;
   acquireWakeLock();
   const btn = $("main-btn");
-  btn.textContent = "Stop";
-  btn.classList.add("stop-mode");
-  btn.disabled = false;
+  btn.textContent = startingAudio ? "Starting…" : "Stop";
+  btn.classList.toggle("stop-mode", !startingAudio);
+  btn.disabled = startingAudio;
   $("rpm-display").hidden = false;
   lastBand = null;
   $("rpm-value").textContent = "Cadence: 0 RPM";
@@ -2272,9 +2280,9 @@ function setDisconnectedUI() {
 function setInterruptedUI() {
   connected = false;
   const btn = $("main-btn");
-  btn.textContent = "Stop";
-  btn.classList.add("stop-mode");
-  btn.disabled = false;
+  btn.textContent = startingAudio ? "Starting…" : "Stop";
+  btn.classList.toggle("stop-mode", !startingAudio);
+  btn.disabled = startingAudio;
   $("rpm-display").hidden = false;
 }
 
@@ -2338,6 +2346,12 @@ function setStartingAudio(value) {
   startingAudio = value;
   $("choose-audio-btn").disabled = value;
   $("play-btn").disabled = value;
+  if (sessionActive) {
+    const button = $("main-btn");
+    button.textContent = value ? "Starting…" : "Stop";
+    button.disabled = value;
+    button.classList.toggle("stop-mode", !value);
+  }
 }
 function beep(frequency, durationSeconds, delaySeconds = 0) {
   if (!ensureAudioContext()) return;
@@ -2408,7 +2422,6 @@ async function startWorkoutAudio() {
   for (const delay of [0, 0.9, 1.8]) beep(500, 0.32, delay);
   beep(1000, 0.65, 2.7);
   await new Promise(resolve => setTimeout(resolve, 4400));
-  WorkoutData.expire(sections.mistral);
   if (generation !== startGeneration || !sessionActive) return;
   if (audio.src) audio.currentTime = 0;
   audio.muted = false;
@@ -2556,6 +2569,9 @@ function updatePlaybackButton() {
 }
 
 $("main-btn").addEventListener("click", () => {
+  // VoiceOver/browser repeat activations of Start must not become Stop while
+  // the opening sequence is still running. Back can still cancel immediately.
+  if (startingAudio) return;
   WorkoutData.expire(sections.mistral);
   if (sessionActive) stop();
   else if (connected) startSession();

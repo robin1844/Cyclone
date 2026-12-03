@@ -125,7 +125,8 @@ async function main() {
     // Native raw-counter jumps must not auto-complete a newly started Mistral ride.
     await page.locator('#mistral-main-btn').click();
     await page.evaluate(() => { sendRawBikeData(0); sendRawBikeData(10000); });
-    assert.equal(await page.locator('#mistral-main-btn').textContent(), 'Stop');
+    assert.equal(await page.locator('#mistral-main-btn').textContent(), 'Starting…');
+    assert.equal(await page.locator('#mistral-main-btn').isDisabled(), true);
     assert.equal(await page.locator('#mistral-distance-progress').textContent(), 'Distance: 0 miles of 5 miles');
     await page.evaluate(() => sendRawBikeData(10005));
     await page.clock.runFor(4500);

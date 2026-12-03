@@ -51,3 +51,11 @@ Each workout screen has a bottom units button, including Mistral in addition to 
 Heart-rate readings and averages/peaks are no longer collected or displayed. The parser still skips that optional byte to preserve the alignment of subsequent fields. Previously retained heart-rate measurements are removed from shared ledger summaries without altering the rides or other data.
 
 `node tests/reading-and-units.cjs` verifies the reading structure, one-node stats, unsupported-field removal, tool visibility, saved units, browser/focus navigation, ongoing announcements while reading data and an active Mistral target surviving a unit conversion. It runs in Chromium and WebKit; actual iPhone VoiceOver swipe behaviour still needs device confirmation.
+
+## Startup and media handovers
+
+Cyclone and Mistral protect the main action during audio startup, including when a bike-connection callback arrives during the opening sounds. The opening sequence cannot call the session-expiry/finish logic. Back can still cancel startup immediately. After the tones (or an audio fallback), the main action becomes Stop.
+
+Audio playback remains independent of capture. A chosen file ending, being paused or being replaced does not reset the ride clock, accumulated distance, cadence milestones, detailed measurements or target. Choose the next workout file and tap Play to continue its audio within the same ride. Mistral finishes at the original physical distance target; Cyclone finishes on Stop/Back, subject to the separate existing abandoned-session cleanup.
+
+`node tests/startup-and-media.cjs` reproduces the previous one-second ride from a second Start activation during the beeps, verifies repeat-activation protection and connection callbacks, then checks audio ending/replacement/Play retain one ride in both sections. In Chromium it also uses real MP3 playback and a genuine ended event followed by another MP3 before completing Mistral's original target. The rest of the journey, resume, data and unit suites remain applicable.

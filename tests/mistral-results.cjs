@@ -105,7 +105,7 @@ async function main() {
     assert.match(await speech(), /Time: 1 hour, 1 minute, [1-3] seconds?/);
     await page.evaluate(() => {
       document.getElementById('mistral-main-btn').click();
-      document.getElementById('mistral-main-btn').click();
+      sections.mistral.expire(); // Immediate lifecycle cancellation still handles zero elapsed time.
     });
     assert.equal((await page.locator('#mistral-result-time').textContent()).replace("Time: ", ""), '0:00');
     assert.equal((await page.locator('#mistral-result-speed').textContent()).replace("Average speed: ", ""), '0.0 mph');
