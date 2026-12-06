@@ -56,7 +56,11 @@ async function main() {
     assert.equal(await page.locator('#typhoon-more-data-btn').isVisible(), true);
     await page.locator('#typhoon-main-action').click();
     await page.waitForFunction(() => !document.getElementById('typhoon-results-section').hidden);
-    assert.equal(await page.locator('#typhoon-more-data-btn').isVisible(), false);
+    assert.equal(await page.locator('#typhoon-more-data-btn').isVisible(), true);
+    await page.locator('#typhoon-more-data-btn').click();
+    await page.locator('#close-more-data').click();
+    await page.waitForFunction(() => document.getElementById('more-data-dialog').hidden);
+    assert.equal(await page.locator('#typhoon-results-section').isVisible(), true);
     assert.equal(await page.locator('#typhoon-workout-unit-btn').isVisible(), false);
     await page.locator('#typhoon-home-btn').click();
     await page.locator('#open-cyclone').click();
@@ -79,6 +83,11 @@ async function main() {
     assert.equal(await page.evaluate(() => document.activeElement.id), 'cyclone-more-data-btn');
     assert.equal(await page.locator('#cyclone-main-btn').textContent(), 'Stop');
     await page.locator('#cyclone-main-btn').click();
+    assert.equal(await page.locator('#cyclone-more-data-btn').isVisible(), true);
+    await page.locator('#cyclone-more-data-btn').click();
+    await page.locator('#close-more-data').click();
+    await page.waitForFunction(() => document.getElementById('more-data-dialog').hidden);
+    assert.equal(await page.locator('#cyclone-main-btn').textContent(), 'Start');
     await page.locator('#cyclone-home-btn').click();
     await page.locator('#open-mistral').click();
     assert.equal(await page.locator('#mistral-more-data-btn').isVisible(), false);
@@ -100,6 +109,11 @@ async function main() {
     assert.match(await page.locator('#mistral-result-speed').textContent(), /^Average speed: [\d.]+ km\/h$/);
     const finalKm = await page.evaluate(() => JSON.parse(localStorage.getItem('cyclone-typhoon-distances-v1')).at(-1).km);
     assert.equal(finalKm, 8.047);
+    assert.equal(await page.locator('#mistral-more-data-btn').isVisible(), true);
+    await page.locator('#mistral-more-data-btn').click();
+    await page.locator('#close-more-data').click();
+    await page.waitForFunction(() => document.getElementById('more-data-dialog').hidden);
+    assert.equal(await page.locator('#mistral-results-section').isVisible(), true);
     assert.equal(await page.evaluate(() => bikeCalls.connect), 1);
     await page.reload();
     await page.waitForFunction(() => typeof DistanceUnits !== 'undefined');

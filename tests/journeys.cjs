@@ -138,6 +138,11 @@ async function main() {
     await page.clock.fastForward(181000);
     await page.clock.runFor(1500);
     assert.equal(await page.locator('#typhoon-results-section').isVisible(), true);
+    assert.equal(await page.locator('#typhoon-more-data-btn').isVisible(), true);
+    await page.locator('#typhoon-more-data-btn').click();
+    await page.locator('#close-more-data').click();
+    await page.waitForFunction(() => document.getElementById('more-data-dialog').hidden);
+    assert.equal(await page.locator('#typhoon-results-section').isVisible(), true);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cyclone-typhoon-distances-v1')));
     assert.deepEqual(saved.map(item => item.source), ['cyclone', 'mistral', 'typhoon']);
     assert.equal(saved.reduce((sum, item) => sum + item.km, 0), 7);

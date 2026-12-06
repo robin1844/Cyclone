@@ -1214,7 +1214,7 @@ function updateMainAction() {
   const button = $("main-action");
   button.hidden = chosenMinutes === null || !$("results-section").hidden;
   const hideWorkoutTools = button.hidden || (startingWorkout && !workoutActive);
-  $("more-data-btn").hidden = hideWorkoutTools;
+  $("more-data-btn").hidden = hideWorkoutTools && $("results-section").hidden;
   $("workout-unit-btn").hidden = hideWorkoutTools;
   if (button.hidden) return;
   button.textContent = workoutActive ? "Stop" : connected ? "Start" : "Connect";
